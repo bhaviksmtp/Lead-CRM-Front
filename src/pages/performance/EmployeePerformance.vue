@@ -117,7 +117,7 @@
 
           <!-- Role -->
           <template #role="{ item }">
-            <span :class="['badge', getRoleBadgeClass(item.role)]" style="font-size:0.75rem;">
+            <span style="font-size:0.75rem;">
               {{ item.role }}
             </span>
           </template>

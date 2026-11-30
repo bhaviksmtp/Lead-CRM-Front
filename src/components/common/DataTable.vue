@@ -2,7 +2,7 @@
   <div class="data-table-wrapper" :class="{ 'card': cardWrapper }">
     <!-- Optional Card / Table Header & Toolbar -->
     <div
-      v-if="title || $slots.toolbar || $slots.filters || $slots['table-actions'] || searchable || selectable && selectedRows.length > 0"
+      v-if="title || $slots.toolbar || $slots.filters || $slots['table-actions'] || searchable || (selectable && selectedRows.length > 0)"
       class="data-table-toolbar"
       :class="{ 'card-header': cardWrapper, 'p-3': !cardWrapper }"
     >
@@ -119,10 +119,10 @@
         <thead>
           <tr>
             <!-- Select All Checkbox -->
-            <th v-if="selectable" style="width: 44px;" class="text-center">
+            <th v-if="selectable" style="width: 44px;" class="text-center align-middle">
               <input
                 type="checkbox"
-                class="form-check-input"
+                class="form-check-input mt-0 align-middle"
                 :checked="isAllSelected"
                 :indeterminate.prop="isIndeterminate"
                 @change="toggleSelectAll($event.target.checked)"
@@ -217,11 +217,11 @@
             @click="onRowClick(row, rowIndex, $event)"
           >
             <!-- Checkbox Cell -->
-            <td v-if="selectable" class="text-center mobile-checkbox-cell" @click.stop>
+            <td v-if="selectable" class="text-center mobile-checkbox-cell align-middle" @click.stop>
               <span class="td-label d-md-none">Select Row</span>
               <input
                 type="checkbox"
-                class="form-check-input"
+                class="form-check-input mt-0 align-middle"
                 :checked="isRowSelected(row)"
                 @change="toggleRowSelection(row)"
                 aria-label="Select row"
@@ -552,7 +552,7 @@ const props = defineProps({
   },
   selected: {
     type: Array,
-    default: () => []
+    default: null
   },
   selectKey: {
     type: String,
@@ -902,10 +902,12 @@ const paginationPills = computed(() => {
   return pills;
 });
 
-// Selection Logic
+// Selection Logic (supports both controlled v-model:selected and uncontrolled mode)
+const internalSelected = ref([]);
 const selectedRows = computed({
-  get: () => props.selected || [],
+  get: () => (props.selected !== null && props.selected !== undefined ? props.selected : internalSelected.value),
   set: (val) => {
+    internalSelected.value = val;
     emit('update:selected', val);
     emit('selection-change', val);
   }

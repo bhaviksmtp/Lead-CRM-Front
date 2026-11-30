@@ -47,12 +47,15 @@
           {{ item.lead?.name || 'N/A' }}
         </router-link>
         <div v-else class="fw-700 text-dark">{{ item.lead?.name || 'N/A' }}</div>
-        <div class="mt-1 d-flex align-items-center gap-1">
+        <div class="mt-1 d-flex align-items-center flex-wrap gap-2">
           <span v-if="item.lead?.company_name" class="text-secondary small" :title="item.lead.company_name">
             <i class="bi bi-building text-muted me-1"></i>{{ item.lead.company_name }}
           </span>
           <span v-else class="badge bg-light text-secondary border px-1 py-0" style="font-size:0.6875rem;">
             <i class="bi bi-person me-1"></i>Individual
+          </span>
+          <span v-if="item.lead?.city" class="text-muted small">
+            <i class="bi bi-geo-alt me-1"></i>{{ item.lead.city }}
           </span>
         </div>
         <div style="font-size:0.75rem;color:var(--text-muted);" class="mt-1">
@@ -60,12 +63,19 @@
         </div>
       </template>
 
-      <!-- Slot: Type -->
-      <template #type="{ item }">
-        <span :class="['badge', getFollowUpTypeBadgeClass(item.type)]">
-          <i :class="getFollowUpTypeIcon(item.type)"></i>
-          {{ item.type }}
-        </span>
+      <!-- Slot: Deal & Priority -->
+      <template #deal_info="{ item }">
+        <div class="fw-700" style="color:var(--primary);">
+          {{ formatCurrency(item.lead?.expected_value) }}
+        </div>
+        <div class="mt-1">
+          <span :class="['badge', `badge-${item.lead?.priority || 'medium'}`]" style="text-transform: capitalize; font-weight: 600;">
+            <i v-if="item.lead?.priority === 'high'" class="bi bi-fire text-danger me-1"></i>
+            <i v-else-if="item.lead?.priority === 'medium'" class="bi bi-dash-circle text-warning me-1"></i>
+            <i v-else class="bi bi-arrow-down-circle text-secondary me-1"></i>
+            {{ item.lead?.priority || 'medium' }}
+          </span>
+        </div>
       </template>
 
       <!-- Slot: Scheduled -->
@@ -94,7 +104,15 @@
 
       <!-- Slot: Notes -->
       <template #notes="{ item }">
-        <span style="font-size:0.8125rem;color:var(--text-secondary);">{{ item.notes || '—' }}</span>
+        <div style="font-size:0.8125rem;color:var(--text-secondary);">{{ item.notes || '—' }}</div>
+        <div
+          v-if="item.lead?.requirement"
+          class="text-muted text-truncate mt-1"
+          style="font-size:0.75rem;max-width:220px;"
+          :title="item.lead.requirement"
+        >
+          <i class="bi bi-card-text me-1"></i>{{ item.lead.requirement }}
+        </div>
       </template>
 
       <!-- Slot: Executive -->
@@ -225,7 +243,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useFollowUpsStore } from '@/stores/followups';
 import { useIndianFormat } from '@/composables/useIndianFormat';
 import { useWhatsApp } from '@/composables/useWhatsApp';
-import { useLeadSource } from '@/composables/useLeadSource';
 import { usePermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { useSwal } from '@/composables/useSwal';
@@ -233,9 +250,8 @@ import { useSwal } from '@/composables/useSwal';
 const route = useRoute();
 const router = useRouter();
 const followUpsStore = useFollowUpsStore();
-const { formatDateTime, formatPhone } = useIndianFormat();
+const { formatCurrency, formatDateTime, formatPhone } = useIndianFormat();
 const { openWhatsApp } = useWhatsApp();
-const { getFollowUpTypeIcon, getFollowUpTypeBadgeClass } = useLeadSource();
 const { hasRole } = usePermissions();
 const toast = useToast();
 const { confirmDelete } = useSwal();
@@ -245,7 +261,7 @@ const followUps = computed(() => followUpsStore.followUps || []);
 const loading = computed(() => followUpsStore.loading);
 const followUpColumns = [
   { key: 'customer', label: 'Customer / Lead', sortable: true, sortKey: 'lead.name', minWidth: '180px' },
-  { key: 'type', label: 'Type', sortable: true, minWidth: '110px' },
+  { key: 'deal_info', label: 'Deal & Priority', sortable: true, sortKey: 'lead.expected_value', minWidth: '140px' },
   { key: 'scheduled_at', label: 'Scheduled', sortable: true, minWidth: '140px' },
   { key: 'status', label: 'Status', sortable: true, minWidth: '120px' },
   { key: 'notes', label: 'Notes', minWidth: '180px' },

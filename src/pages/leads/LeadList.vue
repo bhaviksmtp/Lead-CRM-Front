@@ -89,6 +89,7 @@
       :sort-order="filters.sort_order"
       :pagination="true"
       :selectable="true"
+      v-model:selected="selectedLeads"
       @sort="handleSort"
       @page-change="changePage"
       @page-size-change="changePageSize"
@@ -436,6 +437,7 @@ const sources = ref([]);
 const users = ref([]);
 
 // Bulk Actions State
+const selectedLeads = ref([]);
 const selectedLeadIds = ref([]);
 const clearSelectionCallback = ref(null);
 const showBulkAssignModal = ref(false);
@@ -528,6 +530,7 @@ const clearFilters = () => {
   filters.sort_order = 'desc';
   filters.page = 1;
   filters.per_page = 15;
+  selectedLeads.value = [];
   loadLeads();
 };
 
